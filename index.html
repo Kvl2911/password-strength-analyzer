@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>PassGuard – Password Strength Analyzer</title>
+  <link rel="stylesheet" href="style.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+</head>
+<body>
+
+  <div class="app-wrapper">
+
+    <!-- Header -->
+    <header class="site-header">
+      <div class="logo">
+        <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+          <rect x="4" y="12" width="20" height="14" rx="3" fill="#6C63FF" opacity="0.15" stroke="#6C63FF" stroke-width="1.5"/>
+          <path d="M9 12V8.5C9 5.46 11.24 3 14 3C16.76 3 19 5.46 19 8.5V12" stroke="#6C63FF" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="14" cy="19" r="2.5" fill="#6C63FF"/>
+        </svg>
+        <span>PassGuard</span>
+      </div>
+      <span class="badge">Internship Project</span>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero">
+        <h1>How strong is your password?</h1>
+        <p class="subtitle">Real-time analysis with smart suggestions — no data leaves your browser.</p>
+      </section>
+
+      <!-- Main Card -->
+      <div class="card">
+
+        <!-- Input Section -->
+        <div class="input-group">
+          <label for="password-input">Enter your password</label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="password-input"
+              placeholder="Type or paste a password…"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button class="toggle-btn" id="toggle-visibility" title="Show/Hide password" aria-label="Toggle visibility">
+              <svg id="eye-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Strength Meter -->
+        <div class="strength-section" id="strength-section" style="display:none">
+          <div class="meter-label">
+            <span>Strength</span>
+            <span class="strength-text" id="strength-text">—</span>
+          </div>
+          <div class="meter-track">
+            <div class="meter-fill" id="meter-fill"></div>
+          </div>
+
+          <!-- Criteria Checklist -->
+          <div class="criteria-grid" id="criteria-grid">
+            <div class="criterion" id="crit-length">
+              <span class="dot"></span>
+              <span>At least 8 characters</span>
+            </div>
+            <div class="criterion" id="crit-upper">
+              <span class="dot"></span>
+              <span>Uppercase letter (A–Z)</span>
+            </div>
+            <div class="criterion" id="crit-lower">
+              <span class="dot"></span>
+              <span>Lowercase letter (a–z)</span>
+            </div>
+            <div class="criterion" id="crit-number">
+              <span class="dot"></span>
+              <span>Number (0–9)</span>
+            </div>
+            <div class="criterion" id="crit-special">
+              <span class="dot"></span>
+              <span>Special character (!@#…)</span>
+            </div>
+            <div class="criterion" id="crit-long">
+              <span class="dot"></span>
+              <span>12+ characters (recommended)</span>
+            </div>
+            <div class="criterion" id="crit-norepeat">
+              <span class="dot"></span>
+              <span>No repeated patterns</span>
+            </div>
+            <div class="criterion" id="crit-nocommon">
+              <span class="dot"></span>
+              <span>Not a common password</span>
+            </div>
+          </div>
+
+          <!-- Stats Row -->
+          <div class="stats-row" id="stats-row">
+            <div class="stat">
+              <span class="stat-val" id="stat-length">0</span>
+              <span class="stat-key">Length</span>
+            </div>
+            <div class="stat">
+              <span class="stat-val" id="stat-entropy">0</span>
+              <span class="stat-key">Entropy (bits)</span>
+            </div>
+            <div class="stat">
+              <span class="stat-val" id="stat-crack">—</span>
+              <span class="stat-key">Est. crack time</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Suggestions Section -->
+        <div class="suggestions-section" id="suggestions-section" style="display:none">
+          <div class="section-head">
+            <h3>Suggested Strong Passwords</h3>
+            <button class="refresh-btn" id="refresh-btn" title="Generate new suggestions">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <polyline points="23 4 23 10 17 10"/>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+              </svg>
+              Regenerate
+            </button>
+          </div>
+          <div class="suggestions-list" id="suggestions-list"></div>
+        </div>
+
+        <!-- Password History Section -->
+        <div class="history-section" id="history-section" style="display:none">
+          <div class="section-head">
+            <h3>Reuse Check</h3>
+            <button class="small-btn" id="clear-history-btn">Clear history</button>
+          </div>
+          <p class="history-note" id="history-note"></p>
+          <div class="history-list" id="history-list"></div>
+          <button class="add-history-btn" id="add-history-btn">Save this password to history</button>
+        </div>
+
+      </div><!-- /card -->
+
+      <!-- Info Section -->
+      <section class="info-section">
+        <h2>Why password strength matters</h2>
+        <div class="info-grid">
+          <div class="info-card">
+            <div class="info-icon">🔒</div>
+            <h4>Brute Force Attacks</h4>
+            <p>Attackers try every combination. A 6-character password can be cracked in seconds; a 12-character mixed password takes centuries.</p>
+          </div>
+          <div class="info-card">
+            <div class="info-icon">📋</div>
+            <h4>Dictionary Attacks</h4>
+            <p>Using common words like "password123" makes you an easy target. Avoid dictionary words and predictable substitutions (@ for a).</p>
+          </div>
+          <div class="info-card">
+            <div class="info-icon">♻️</div>
+            <h4>Password Reuse</h4>
+            <p>Reusing passwords across sites is dangerous. If one site is breached, attackers try the same password everywhere else.</p>
+          </div>
+          <div class="info-card">
+            <div class="info-icon">🎲</div>
+            <h4>Entropy & Randomness</h4>
+            <p>Higher entropy means more unpredictability. A truly random 16-character password is far stronger than a memorable phrase.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer>
+      <p>PassGuard — Virtual Internship Project &middot; All analysis happens locally in your browser &middot; No passwords are stored or transmitted</p>
+    </footer>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
